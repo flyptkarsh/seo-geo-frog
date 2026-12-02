@@ -12,4 +12,6 @@ The ZIP contains 46 files, including bundled runtime assets and local connection
 
 ZIP SHA-256: 3d0d416af9e2fec3abba5a0e8c4a567310a7478c89531bac644677f2cac3ef52
 
-Submission status: prepared for upload; dashboard confirmation will be recorded after submission. Automatic publication should follow the existing distribution choice.
+Submission status: Chrome Web Store confirmed “Your extension was submitted for review” on December 2, 2026. The item status is Pending review. Automatic publication after approval was selected. The draft package is 4.6.0; the published package remains 4.5.3 until approval. The new summary, 7,637-character description, all five replacement screenshots, permission/data-use disclosures, and reviewer instructions were saved before submission.
+
+Store privacy URL: https://raw.githubusercontent.com/flyptkarsh/seo-geo-frog/main/docs/PRIVACY.md . The direct public document passed Chrome’s reachability check; the GitHub-rendered policy remains linked from the repository and description.
