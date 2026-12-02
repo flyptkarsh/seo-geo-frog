@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "SEO/GEO Frog",
-  "version": "4.5.0",
+  "version": "4.6.0",
   "description": "Inspect SEO, GEO, AEO, semantic HTML, meta tags, JS libraries, robots.txt, sitemaps and llms.txt in a local Chrome side panel.",
   "permissions": [
     "activeTab",
     "scripting",
-    "sidePanel"
+    "sidePanel",
+    "storage"
   ],
   "action": {
     "default_title": "SEO/GEO Frog \u00b7 Audit this page",
@@ -28,5 +29,12 @@
   },
   "background": {
     "service_worker": "background.js"
-  }
+  },
+  "optional_permissions": [
+    "identity"
+  ],
+  "optional_host_permissions": [
+    "https://searchconsole.googleapis.com/*",
+    "https://api.openai.com/*"
+  ]
 }

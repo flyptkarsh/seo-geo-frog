@@ -8,6 +8,21 @@ An open-source Chrome extension for local SEO, generative engine optimization (G
 
 ## Features
 
+The **Optimize** workspace adds these workflows (see [tool details](docs/OPTIMIZE.md)):
+
+- **Audit history and fix verification:** explicitly save up to 20 local baselines and compare fixed, new, unresolved, and unmeasured findings.
+- **Sitewide SEO scan:** user-started, bounded same-origin crawling for duplicate metadata, broken internal HTML destinations, canonical conflicts, and incoming links.
+- **On-page highlights:** outline affected visible elements from a finding without changing their styles; clear them manually or let them expire.
+- **Crawler policy debugger:** show the robots.txt rule applying to named search and training crawlers, alongside exposed HTTP X-Robots-Tag headers.
+- **Original versus rendered HTML:** compare a fresh public response with the current page's metadata, headings, main text, and JSON-LD.
+- **Answer coverage:** match audience questions to visible passage evidence for editorial review, without generating answers or changing grades.
+- **Structured data consistency:** review visible names, headlines, prices, and dates against schema and resolve local references across blocks.
+- **Internal linking suggestions:** find relevant scanned pages that do not already link to the audited page, with topic evidence and an anchor to review.
+- **Search Console:** inspect Google's indexed version using a short-lived session token or publisher-configured Google sign-in.
+- **AI citation tracking:** run optional OpenAI web-search API tests or import labeled consumer observations; retain actual citations, competitor domains, timestamps, model, and provenance.
+
+Existing audit tools:
+
 - **SEO and structured data:** inspect titles, meta descriptions, canonical and robots tags, headings, images, links, and JSON-LD syntax and basic fields.
 - **GEO signals:** review content structure, attribution, and dates where relevant.
 - **Site files:** retrieve root robots.txt and llms.txt plus up to three sitemap candidates from robots.txt and common root paths. Responses include HTTP status, format observations, and honest missing/blocked states. Requests omit credentials, stay on the audited origin, and do not follow redirects. llms.txt is optional.
@@ -71,11 +86,15 @@ The browser audit fixture bridges Chrome APIs to a controlled test page; it does
 
 ## Privacy and limitations
 
-Analysis runs locally on the current top-level page. There is no developer analytics service, account, AI API call, persistent audit storage, or background site crawler. The extension uses only `activeTab`, `scripting`, and `sidePanel` permissions. New origins require another toolbar click. Each audit also requests public site files on the current origin without credentials or a referrer (4-second request timeout, 256 KiB file limit). Redirects, other origins, and child sitemap URLs are not followed.
+Page audits run locally. There is no developer analytics service, automatic AI upload, background crawler, or mandatory account. Base permissions are `activeTab`, `scripting`, `sidePanel`, and `storage`. New origins require another toolbar click. Explicitly saved audit baselines and visibility observations stay in `chrome.storage.local`; the Optimize workspace can delete individual baselines or clear all its saved data. Page URLs and excerpts may be sensitive: review reports before saving or sharing them.
 
-Preview images load only when you click **Load image**; that requests the image from its host without a referrer. Runtime monitoring remains in the page until stopped or navigation. Reports and prompts may contain page URLs, metadata, structured data, and error details: review them before sharing.
+Public site-file checks and optional scans omit credentials and referrers, stay on the audited origin, and do not follow redirects. Each response is limited to 256 KiB with a 4-second request timeout. The user-started site scan attempts at most 25 pages within 30 seconds, observes published Frog/wildcard robots policy, and excludes discovered query strings. Partial scans cannot establish whole-site health or orphan status. Crawler policies and exposed headers do not prove a real crawler can pass a CDN or that a page is indexed.
 
-Grades are diagnostic heuristics, not ranking predictions, AI citation guarantees, Lighthouse scores, or field Core Web Vitals. Previews are approximations; platforms can rewrite or cache them. JSON-LD parsing does not validate all schema.org or rich-result requirements. Errors that occurred before monitoring began are not captured.
+Search Console and OpenAI connections request only their respective API host permissions when used. Google sign-in additionally requests optional `identity` access and requires publisher OAuth configuration. A short-lived Search Console token works without that configuration. Tokens and API keys stay in the panel session and are excluded from saved data and exports. API visibility tests send the entered questions to OpenAI, may incur API charges, and are labeled separately from consumer search observations. Imported observations remain labeled as unverified. See [connection setup and data flow](docs/CONNECTIONS.md).
+
+Preview images contact their host only after **Load image**. Runtime monitoring remains in the page until stopped or navigation. Reports and prompts can contain page URLs, metadata, structured data, excerpts, and error details.
+
+Grades remain local diagnostic heuristics, not ranking predictions, AI citation guarantees, Lighthouse scores, or field Core Web Vitals. Question matching and schema comparisons require human review. Source comparison uses a fresh credential-free response; timing, authentication, and personalization can also explain differences. Google URL Inspection reports its indexed version, not a live test.
 
 See [audit details and scoring](docs/AUDIT-DETAILS.md), [privacy policy](https://www.loungefrog.com/privacy), and [terms](https://www.loungefrog.com/terms).
 
@@ -95,4 +114,4 @@ Created by [Patrick Karsh](https://www.linkedin.com/in/patrickarsh/) · [GitHub]
 
 Reviewed October 26, 2026 against [Google AI feature guidance](https://developers.google.com/search/docs/appearance/ai-features), [generative AI search best practices](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), [snippet controls](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag), [QAPage requirements](https://developers.google.com/search/docs/appearance/structured-data/qapage), and [Schema.org FAQPage](https://schema.org/FAQPage). Google [retired FAQ rich results](https://developers.google.com/search/updates) in May 2026; existing truthful FAQ markup is not a reason to promise rich results or to remove it automatically.
 
-Local checks cannot verify answer accuracy, resolved JSON-LD references, all required rich-result properties, HTTP indexing headers, complete robots.txt policy interpretation, CDN rules, or Search Console controls. Confirm the publisher's intent and current platform documentation before changing access or excerpt restrictions. Google guidance does not establish how every answer engine behaves.
+Local checks cannot establish answer accuracy, complete schema or rich-result validation, CDN bot access, or Search Console publishing controls. The optional Optimize tools add bounded local-reference resolution, published crawler-policy evaluation, exposed header observations, and authorized indexed-version inspection. Confirm the publisher's intent and current platform documentation before changing access or excerpt restrictions. Google guidance does not establish how every answer engine behaves.

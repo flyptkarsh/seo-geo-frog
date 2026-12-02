@@ -145,3 +145,8 @@ Sources: [Google AI features](https://developers.google.com/search/docs/appearan
 ## Overall page grade (version 4.4.2)
 
 The toolbar badge and overview use the equal average of available category scores, rounded to an integer and mapped to the existing A–F thresholds. At least three categories must be graded; otherwise the badge shows `?`. Missing categories are excluded, and partial coverage is labeled provisional. The tooltip reports the numeric score and category count. A/B are green, C amber, D orange, and F red. Navigation and failed audits clear the badge. This is a local diagnostic summary, not a ranking or AI visibility prediction.
+
+
+## Optimize workspace (4.6)
+
+The optional Optimize workflows complement the current-page audit. They do not change diagnostic grades. See [tool scope, storage, and comparison rules](OPTIMIZE.md) and [Search Console / AI connection setup](CONNECTIONS.md). Earlier feature-history limitations in this document describe the core audit, not these user-started tools.
