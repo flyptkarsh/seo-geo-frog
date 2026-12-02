@@ -1,0 +1,45 @@
+SEO/GEO Frog 4.6.0 — permissions and data-flow notes
+
+SINGLE PURPOSE
+Help users inspect and improve a website's SEO, AEO, and GEO through evidence-based page audits, user-started site checks, fix verification, and explicitly requested search-visibility observations.
+
+REQUIRED PERMISSIONS
+
+activeTab
+Grants temporary access to the current site after the user clicks the extension's toolbar action. The extension reads the current page for its requested audit and performs credential-free public checks on that authorized origin. It does not request blanket access to all websites or read the user's browser history.
+
+scripting
+Runs packaged audit and diagnostic functions in the authorized top-level page to inspect the rendered DOM, metadata, structured data, computed text/background styles for supported contrast checks, other common accessibility issues, browser performance observations, and new runtime errors. It also runs the user-requested visible-context collector and temporary highlight overlay. No remotely hosted executable code is downloaded or executed.
+
+sidePanel
+Displays audit findings, evidence, previews, fix prompts, and Optimize tools in Chrome's native side panel beside the inspected page.
+
+storage
+Stores only data the user explicitly saves: up to 20 bounded audit baselines and the latest 50 visibility observations in chrome.storage.local. Baselines contain the page URL, title, time, scores, and bounded finding excerpts. Visibility records contain entered questions, observed answers/citations, target/competitor domains, provider/model/time, and provenance. Users can delete baselines or clear saved workspace data. API keys and access tokens are not written to this storage.
+
+OPTIONAL PERMISSIONS
+
+identity
+Supports Chrome-managed Google authorization for read-only Search Console inspection when the publisher supplies a genuine extension-specific OAuth client configuration. It is requested only when the user chooses Connect Google in a publisher-configured build. The stock 4.6.0 manifest does not contain OAuth client configuration, so one-click Google sign-in is not enabled; it explains the setup requirement. Stock users can instead enter a short-lived read-only access token for the current panel session. The extension does not request a Google password, refresh token, or client secret.
+
+https://searchconsole.googleapis.com/*
+Requested only when the user starts a Search Console connection or inspection. The extension sends the explicitly inspected page URL and exact Search Console property to Google's fixed URL Inspection API endpoint, using the user's authorization. It reads the indexed-version status and available crawl/canonical details. It does not modify the property or website. The token must grant https://www.googleapis.com/auth/webmasters.readonly and the user must have access to the property.
+
+https://api.openai.com/*
+Requested only when the user starts an API visibility test. The extension sends one to five entered questions, a fixed instruction to use web search, and the user's chosen model to the fixed OpenAI Responses API endpoint, using the user's API key. It does not add the audited page content, target domain, or competitor domains to the prompt. Domain matching runs locally after the response. API calls may incur charges to the user's account. The request sets store:false; OpenAI's own policies still govern its service.
+
+DATA HANDLING
+• Local audit and fix-prompt generation do not send page content to an AI provider or a developer analytics service.
+• Public site-file checks and optional scans contact only the authorized origin, omit credentials and referrers, and do not follow redirects. The default sitewide SEO scan and existing internal backlink-referrer scan each attempt at most 25 pages in 30 seconds, with a four-second per-request timeout and 256 KiB response limit. They are separate user-started actions. The external backlink button only opens Ahrefs in a new tab; users paste the URL there themselves, and Frog does not retrieve third-party backlink data.
+• Entered access tokens and API keys remain in the open panel session and are excluded from reports, local snapshots, and exports. Closing the panel clears its in-memory credentials. Chrome's identity service may cache an issued token separately; Disconnect removes the current cached token without revoking the account's authorization grant.
+• Search Console receives the inspected URL/property and the authorization necessary to fulfill the user's request. OpenAI receives the user's entered questions and API authorization for a requested test. Their service policies apply.
+• Preview images contact their host only after Load image. Following a citation or documentation link opens the selected external page.
+• Explicit exports and copied prompts may contain URLs, page excerpts, metadata, structured data, error details, or observed answers. Users control those exports and should review them before sharing.
+
+PRIVACY FORM REVIEW NOTES
+Use these data flows when completing the store's current privacy form. Do not claim that optional connected features transmit no user data. Relevant information includes website URLs/content analyzed locally or explicitly exported, locally saved observations, entered questions sent to OpenAI, and authentication information sent only to the selected fixed service endpoint. There is no developer analytics, advertising, sale of user data, or unrelated browsing-history collection. The extension's single purpose and actual optional connections should remain consistent with the published privacy policy.
+
+Product privacy policy: https://github.com/flyptkarsh/seo-geo-frog/blob/main/docs/PRIVACY.md
+
+REVIEWER SETUP
+Local page audits and Optimize tools can be tested without an account. Search Console inspection needs the reviewer's own authorized short-lived read-only token and property; stock one-click sign-in is not configured. Live OpenAI tests need the reviewer's own API key, model access, and quota; imported versioned observations can exercise citation review and local persistence without a paid call. See https://github.com/flyptkarsh/seo-geo-frog/blob/main/docs/CONNECTIONS.md for the import format and connection setup.

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SEO/GEO Frog",
   "version": "4.6.0",
-  "description": "Inspect SEO, GEO, AEO, semantic HTML, meta tags, JS libraries, robots.txt, sitemaps and llms.txt in a local Chrome side panel.",
+  "description": "Audit SEO, AEO and GEO, verify fixes, scan site pages and review observed AI citations in a Chrome side panel.",
   "permissions": [
     "activeTab",
     "scripting",

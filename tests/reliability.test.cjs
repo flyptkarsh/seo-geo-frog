@@ -90,6 +90,50 @@ test('export contains current metadata, rubric and the installed extension versi
  assert.equal(data.tool.version,JSON.parse(read('manifest.json')).version);
  assert.match(download,/^seo-geo-frog-example.com-.*\.json$/);
 });
+test('backlink scan results export with the audited page and stale scans cannot overwrite a newer page', async t => {
+ const {w, state, $} = await panel(t);
+ let finishScan;
+ w.scanInternalBacklinks = () => new Promise(resolve => { finishScan = resolve; });
+ w.renderBacklinks();
+ $('scan-backlinks').click();
+ assert.equal($('stop-backlinks').hidden, false);
+ state.updated(1, {status:'loading'}, {status:'loading'});
+ state.tab.url = 'https://example.com/new';
+ state.result = fixture('New page', state.tab.url);
+ $('rerun').click();
+ await tick();
+ finishScan({target:'https://example.com/first',state:'complete',checked:1,sources:[{url:'https://example.com/stale',title:'Stale source',links:[]}]});
+ await tick();
+ assert.doesNotMatch($('backlink-results').textContent, /Stale source/);
+ assert.equal($('backlink-target').value, state.tab.url);
+ w.scanInternalBacklinks = async () => ({target:state.tab.url,state:'complete',checked:2,linkCount:1,sources:[{url:'https://example.com/about',title:'About',linkCount:1,links:[{text:'Visit this page',rel:'nofollow'}]}],notes:[]});
+ w.renderBacklinks();
+ $('scan-backlinks').click();
+ await tick();
+ assert.match($('backlink-status').textContent, /1 linking page found among 2 pages checked/);
+ assert.match($('backlink-results').textContent, /Visit this page.*nofollow/);
+ assert.equal($('external-backlinks').href, 'https://ahrefs.com/backlink-checker');
+ assert.equal($('external-backlinks').target, '_blank');
+ let blob;
+ w.URL.createObjectURL = value => { blob = value; return 'blob:test'; };
+ w.HTMLAnchorElement.prototype.click = function() {};
+ $('export').click();
+ const json = await new Promise(resolve => { const reader = new w.FileReader(); reader.onload = () => resolve(reader.result); reader.readAsText(blob); });
+ assert.equal(JSON.parse(json).backlinks.target, state.tab.url);
+});
+test('stopping a backlink scan retains its partial result and enables another scan', async t => {
+ const {w, $} = await panel(t);
+ w.scanInternalBacklinks = (url, {signal}) => new Promise(resolve => {
+  signal.addEventListener('abort', () => resolve({target:url,state:'stopped',checked:1,sources:[],notes:[]}));
+ });
+ w.renderBacklinks();
+ $('scan-backlinks').click();
+ $('stop-backlinks').click();
+ await tick();
+ assert.match($('backlink-status').textContent, /Scan stopped/);
+ assert.equal($('scan-backlinks').disabled, false);
+ assert.equal($('stop-backlinks').hidden, true);
+});
 test('social previews reject executable, embedded and credential-bearing URLs',()=>{
  const w=new JSDOM('',{runScripts:'outside-only'}).window;
  try {

@@ -275,9 +275,15 @@ test('Reaudit refreshes content; navigation waits, SPA changes debounce, missing
 });
 
 test('AEO detects missing answers, accepts wrapped answers and ignores hidden questions',()=>{
- const r=audit('<main><h1>Guide</h1><h2>What is AEO?</h2><div><p>It helps readers find useful answers.</p></div><h2>Why use it?</h2><h2>Next section</h2><div hidden><h2>Hidden?</h2></div><h2 style="display:none">Also hidden?</h2></main>');
+ const r=audit('<article><h2>Related?</h2></article><main><h1>Guide</h1><h2>What is AEO?</h2><h2 hidden>Inactive</h2><div><p>It helps readers find useful answers.</p></div><h2>Why use it?</h2><aside><p>Unrelated sidebar text.</p></aside><h2>Next section</h2><div hidden><h2>Hidden?</h2></div><h2 style="display:none">Also hidden?</h2></main>');
  const c=r.checks.find(c=>c.title==='Answers after question headings');
  assert.equal(c.status,'review');assert.match(c.evidence,/1 of 2/);assert.match(c.evidence,/Why use it/);
+});
+test('an AEO question in a disclosure can use its collapsed answer but not unrelated text after it',()=>{
+ const r=audit('<main><details><summary><h2>What is included?</h2></summary><p>The complete guide.</p></details><details><summary><h2>How much is it?</h2></summary></details><p>Contact the team.</p></main>');
+ const c=r.checks.find(c=>c.title==='Answers after question headings');
+ assert.equal(c.status,'review');
+ assert.match(c.evidence,/1 of 2.*\nH2: How much is it\?$/);
 });
 test('AEO reviews explicit snippet controls without treating normal limits as blocks',()=>{
  for(const value of ['nosnippet','noindex','none','max-snippet: 0']) {
@@ -354,6 +360,65 @@ test('semantic HTML accepts native and ARIA main landmarks and ignores hidden al
   assert.equal(audit(html).checks.find(c=>c.title==='Semantic main landmark').status,'pass');
  }
  for(const html of ['<article>Article only</article>','<main>One</main><main>Two</main>','<main role="presentation">No landmark</main>']) assert.equal(audit(html).checks.find(c=>c.title==='Semantic main landmark').status,'review');
+});
+test('H1 and H2 checks count native headings in the active content, with room for an H1 in the hero',()=>{
+ const r=audit('<nav><h1>Brand</h1><h2>Site links</h2></nav><header><h1>Page title</h1></header><main hidden><h1>Inactive layout</h1></main><div role="main"><h2>First section</h2><h3>Details</h3><h2>Second section</h2></div>');
+ const find=title=>r.checks.find(c=>c.title===title);
+ assert.equal(find('Primary heading (H1)').status,'pass');
+ assert.match(find('Primary heading (H1)').evidence,/3 <h1> tag\(s\).*1 with text.*1 hidden or inactive.*1 outside/);
+ assert.equal(find('Section headings (H2)').status,'pass');
+ assert.match(find('Section headings (H2)').evidence,/3 <h2> tag\(s\).*2 with text.*1 outside/);
+ assert.equal(find('Heading hierarchy').status,'pass');
+});
+test('the heading audit surfaces missing tags, empty labels and level skips without counting inactive alternatives',()=>{
+ const missing=audit('<main><div role="heading" aria-level="1">ARIA title</div><h3>Starts too deep</h3></main><footer><h2>Footer links</h2></footer>');
+ assert.match(missing.checks.find(c=>c.title==='Primary heading (H1)' && c.status==='review').evidence,/0 <h1>/);
+ assert.match(missing.checks.find(c=>c.title==='Section headings (H2)' && c.status==='review').evidence,/0 with text.*1 outside/);
+ assert.match(missing.checks.find(c=>c.title==='Heading hierarchy' && c.status==='review').evidence,/Outline starts at H3/);
+ const empty=audit('<main><h1>Page</h1><h1>Other topic</h1><div inert><h2>Inactive</h2></div><details><summary>More</summary><h2>Collapsed</h2></details><h2> </h2><h3>Subsection</h3></main>');
+ assert.equal(empty.checks.find(c=>c.title==='Primary heading (H1)').status,'review');
+ assert.match(empty.checks.find(c=>c.title==='Section headings (H2)' && c.status==='review').evidence,/0 with text.*1 empty.*2 hidden or inactive/);
+ assert.match(empty.checks.find(c=>c.title==='Heading hierarchy' && c.status==='review').evidence,/H1 → H3: Subsection\nEmpty H2/);
+});
+test('duplicate IDs include inactive DOM elements but exclude uninstantiated templates',()=>{
+ const get=html=>audit(html).checks.find(c=>c.title==='Duplicate element IDs');
+ assert.equal(get('<main id="top"></main><template><h2 id="top">Template</h2></template>').status,'pass');
+ const finding=get('<main id="top"></main><aside hidden id="top"></aside>');
+ assert.equal(finding.status,'issue');
+ assert.match(finding.evidence,/"top": 2 elements/);
+});
+test('WCAG basics report missing names and zoom limits while accepting common label patterns',()=>{
+ const r=audit(`
+  <html lang=" "><meta name="viewport" content="width=device-width, maximum-scale=1.5; USER-SCALABLE = NO">
+  <label for="email">Email</label><input id="email" type="email">
+  <label>Country<select><option>Canada</option></select></label>
+  <span id="notes-label" hidden>Notes</span><textarea aria-labelledby="missing notes-label"></textarea>
+  <input id="unlabeled" aria-labelledby="missing" value="private test value">
+  <input id="placeholder-only" placeholder="Search">
+  <input type="hidden"><input hidden><input style="display:none">
+  <button id="unnamed-button"><span aria-hidden="true">Close icon</span></button>
+  <button aria-label="Close"><svg aria-hidden="true"></svg></button>
+  <input type="submit"><input type="image" alt="Search">
+  <iframe id="unnamed-frame" name="player"></iframe><iframe title="Weather map"></iframe>
+  <a href="#notes" aria-labelledby="notes-label"></a><a href="#empty"><img alt=""></a>
+ `);
+ const review=title=>{
+  const finding=r.checks.find(c=>c.title===title);
+  assert.equal(finding.status,'review',title);
+  return finding.evidence;
+ };
+ const fields=review('Form field labels');
+ assert.match(fields,/2 of 5/);
+ assert.match(fields,/"unlabeled".*No associated label/);
+ assert.match(fields,/"placeholder-only".*Placeholder found/);
+ assert.doesNotMatch(fields,/private test value/);
+ assert.match(review('Button names'),/1 of 4[\s\S]*"unnamed-button"/);
+ assert.match(review('Embedded frame names'),/1 of 2[\s\S]*"unnamed-frame"/);
+ assert.match(review('Link labels'),/1 of 2/);
+ assert.match(review('Viewport zoom'),/maximum-scale=1\.5, user-scalable=no/);
+ assert.match(review('Document language'),/Not found/);
+ const scalable=audit('<meta name="viewport" content="maximum-scale=2, user-scalable=yes">');
+ assert.equal(scalable.checks.find(c=>c.title==='Viewport zoom').status,'pass');
 });
 test('semantic navigation checks multiple regions without requiring optional elements',()=>{
  const get=html=>audit(html).checks.find(c=>c.title==='Semantic navigation labels');

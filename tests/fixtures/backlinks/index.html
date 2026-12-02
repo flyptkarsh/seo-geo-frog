@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEO/GEO Frog Local Backlink Test</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main>
+    <h1>Local backlink test</h1>
+    <p>Keep this page open in Chrome and click the SEO/GEO Frog icon.</p>
+    <ol>
+      <li>Open <strong>SEO / AI</strong>.</li>
+      <li>Expand <strong>Backlinks · links to this page</strong>.</li>
+      <li>Click <strong>Scan internal links</strong>.</li>
+    </ol>
+    <section>
+      <h2>Expected scan results</h2>
+      <p><strong>2 linking pages found among 4 pages checked.</strong></p>
+      <ul>
+        <li><strong>About the test site</strong> links here with the label “Backlink test homepage”.</li>
+        <li><strong>Test site journal</strong> links here with “Visit the test homepage” and <code>rel="nofollow"</code>.</li>
+      </ul>
+      <p>The external-checker button should open Ahrefs in another tab. Click <strong>Copy page URL</strong> to copy this page’s address.</p>
+    </section>
+    <section>
+      <h2>Pages in the scan</h2>
+      <p>The scanner discovers these pages from their links here.</p>
+      <ul>
+        <li><a href="/about.html">About the test site</a></li>
+        <li><a href="/blog.html">Test site journal</a></li>
+        <li><a href="/unrelated.html">Page with no link back</a></li>
+      </ul>
+    </section>
+    <section>
+      <h2>Check the WCAG tab too</h2>
+      <p>Expect two text samples below the minimum and one for manual review.</p>
+      <p id="passing-text">Passing dark text on white.</p>
+      <p id="failing-gray" style="color:#777">This regular gray text fails at 4.478:1.</p>
+      <p id="failing-pale" style="color:#aaa">This pale text fails at 2.323:1.</p>
+      <p id="review-gradient" style="background:linear-gradient(to right,#eee,#fff)">The gradient background needs manual review.</p>
+    </section>
+  </main>
+</body>
+</html>

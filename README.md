@@ -26,7 +26,9 @@ Existing audit tools:
 - **SEO and structured data:** inspect titles, meta descriptions, canonical and robots tags, headings, images, links, and JSON-LD syntax and basic fields.
 - **GEO signals:** review content structure, attribution, and dates where relevant.
 - **Site files:** retrieve root robots.txt and llms.txt plus up to three sitemap candidates from robots.txt and common root paths. Responses include HTTP status, format observations, and honest missing/blocked states. Requests omit credentials, stay on the audited origin, and do not follow redirects. llms.txt is optional.
-- **Semantic HTML:** inspect exposed main landmarks, navigation labels, inline div/span click handlers, and a semantic-element inventory. Accept native elements and ARIA equivalents; hidden alternatives are excluded. This is a structural review, not a complete accessibility audit or ranking score.
+- **Backlinks** includes a user-started internal site scan and a button for the free external backlink checker. The internal scan checks up to 25 public HTML pages on the audited origin, starting at the homepage and using discovered links and already retrieved sitemap URLs. Results include referring pages, anchor text, and rel attributes. The external button opens Ahrefs, where you can paste the audited URL.
+- **Semantic HTML:** check for a descriptive H1 and H2s, spot empty headings and skipped levels, and inspect the native H1–H6 outline. Hidden headings and headings in navigation, sidebars, or footers do not satisfy the main-content checks. Also check main landmarks, navigation labels, duplicate IDs, and inline click handlers on div/span elements. A short page with no distinct sections may not need an H2. These checks inspect the rendered page; use a markup validator to check the source HTML.
+- The **WCAG** tab checks text contrast over solid backgrounds and lists common accessibility issues with labels, links, iframes, zoom settings, image alt attributes, headings, and page language. Review complex backgrounds, keyboard access, and visible focus manually. [W3C accessibility checklist](https://www.w3.org/WAI/test-evaluate/preliminary/)
 - **AEO checks and tips:** Review unanswered question headings, publisher snippet controls, and the basic shape of existing optional Q&A markup. Recommendations prioritize useful, accurate answers and preserve intentional restrictions. FAQ and community Q&A have different requirements; unanswered QAPage questions and unresolved references require context, not fabricated content. No mandatory FAQs, word quotas, special AI schema, or citation guarantees. The AEO grade measures local heuristics, not answer quality or search eligibility.
 - **Overall grade badge:** Shows the page’s A–F grade, averaging available category scores with at least three graded categories. Green A/B, amber C, orange D, red F; `?` means insufficient data. The overview and tooltip disclose coverage. Clears on navigation or audit failure and refreshes on Reaudit. Pin Frog to see it; auditing still requires site access and the side panel.
 - **Report cards:** A–F category grades with a disclosed rubric and prioritized improvement bullets.
@@ -37,8 +39,6 @@ Existing audit tools:
 - **Fix prompts:** generate editable prompts for individual findings or a collection of actionable items. Copy them into Claude, Codex, Cursor, or another coding tool with your repository.
 - **Learn as you audit:** each finding links to explanatory documentation, with a compact concept guide for every tab.
 - **Native side panel:** compact glass styling, manual reaudit, and automatic refresh on authorized page navigation while the panel is open.
-
-Accessibility auditing is planned for a later release. Existing image-alt and link-label checks are not a comprehensive accessibility audit.
 
 ## Install locally
 
@@ -96,7 +96,7 @@ Preview images contact their host only after **Load image**. Runtime monitoring 
 
 Grades remain local diagnostic heuristics, not ranking predictions, AI citation guarantees, Lighthouse scores, or field Core Web Vitals. Question matching and schema comparisons require human review. Source comparison uses a fresh credential-free response; timing, authentication, and personalization can also explain differences. Google URL Inspection reports its indexed version, not a live test.
 
-See [audit details and scoring](docs/AUDIT-DETAILS.md), [privacy policy](https://www.loungefrog.com/privacy), and [terms](https://www.loungefrog.com/terms).
+See [audit details and scoring](docs/AUDIT-DETAILS.md), [extension privacy notice](docs/PRIVACY.md), and [terms](https://www.loungefrog.com/terms).
 
 ## Contributing
 

@@ -34,3 +34,59 @@ footer{flex-wrap:wrap}.creator-links{display:flex;justify-content:center;gap:16p
 .overall-grade{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;margin:0 0 12px;padding:12px;border:1px solid #ffffffb8;border-radius:14px;background:#ffffff70}.overall-grade strong{font-size:18px}
 
 .explore-search{display:block;font-size:11px;color:#526b80;margin:12px 0}.explore-search input,.explore-search select{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #ccd7e1;border-radius:8px;background:#ffffffb0;color:#304e64;font:inherit}.inventory-section{margin:20px 0}.inventory-section h3{font-size:12px;color:#526b80}.inventory-row{border-bottom:1px solid #ccd7e1;padding:10px 0}.inventory-row summary{font-size:11px;overflow-wrap:anywhere;cursor:pointer}.inventory-row pre{white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.6 ui-monospace,monospace;max-height:260px;overflow:auto;background:#ffffff80;padding:10px;border-radius:6px}.tabbar{overflow-x:auto}.tabbar button{min-width:40px;flex:1}.inventory-row[open]{background:#ffffff30}
+.tabbar[role="tablist"] {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  overflow: visible;
+}
+.tabbar[role="tablist"] button {
+  flex-direction: column;
+  min-width: 0;
+  min-height: 42px;
+  color: #40586f;
+}
+.tabbar[role="tablist"] button[aria-selected="true"] { color: #245d88; }
+.tabbar[role="tablist"] button:focus-visible,
+#panel-wcag :is(button, select, summary, a):focus-visible {
+  outline: 2px solid #245d88;
+  outline-offset: 2px;
+}
+#text-contrast-finding summary { scroll-margin-top: 60px; }
+@media (max-width: 440px) {
+  .tabbar[role="tablist"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #text-contrast-finding summary { scroll-margin-top: 110px; }
+}
+.wcag-intro { margin: 0 0 15px; color: #233e54; }
+.wcag-intro h2 { margin: 0 0 5px; font-size: 23px; letter-spacing: -.35px; }
+.wcag-intro p, .wcag-contrast p { margin: 0; color: #40586f; font-size: 12px; line-height: 1.55; }
+.wcag-contrast {
+  margin-bottom: 20px;
+  padding: 14px;
+  border: 1px solid #c3d4e1;
+  border-radius: 14px;
+  background: #f7fbff;
+  color: #233e54;
+}
+.wcag-contrast-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.wcag-contrast-heading h3 { margin: 0; font-size: 15px; }
+.wcag-contrast-heading span { color: #40586f; font-size: 10px; font-weight: 700; }
+.wcag-contrast-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 10px 0; }
+.wcag-contrast-stats div { padding: 5px 8px; border-left: 1px solid #c3d4e1; }
+.wcag-contrast-stats div:first-child { padding-left: 0; border-left: 0; }
+.wcag-contrast-stats dt { font-size: 11px; line-height: 1.3; }
+.wcag-contrast-stats dd { margin: 3px 0 0; font-size: 23px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#show-contrast { margin-top: 10px; min-height: 32px; padding: 6px 10px; color: #244d6c; border-color: #9ab6cc; font-size: 11px; }
+#panel-wcag .toolbar label:first-child { display: none; }
+#panel-wcag :is(.muted, .advice, .finding-grade-note, .inspector li, .toolbar label, .toolbar select) { color: #40586f; }
+#panel-wcag :is(.wcag-manual a, .learn-link) { color: #245d88; }
+#panel-wcag :is(.badge.issue, .finding-grade.grade-F) { color: #8c3444; }
+#panel-wcag :is(.badge.review, .finding-grade.grade-C) { color: #73551b; }
+.backlinks > p, .backlinks label, #backlink-status { color: #40586f; font-size: 12px; line-height: 1.5; }
+.backlink-target { display: block; margin: 10px 0; }
+.backlink-target input { display: block; width: 100%; margin-top: 5px; padding: 9px; border: 1px solid #bdceda; border-radius: 8px; background: #f7fbff; color: #233e54; font: inherit; }
+.backlink-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.backlinks button { min-height: 32px; padding: 6px 10px; color: #244d6c; font-size: 11px; }
+.backlink-external { border-top: 1px solid #bdceda; padding-top: 12px; margin-top: 12px; }
+.backlink-external a { display: block; margin-bottom: 9px; color: #245d88; font-size: 12px; }
+.backlink-external .backlink-checker { display: inline-flex; align-items: center; min-height: 32px; padding: 7px 10px; border: 1px solid #9ab6cc; border-radius: 9px; background: #f7fbff; text-decoration: none; }
+#backlink-results a, #backlink-results p { overflow-wrap: anywhere; }

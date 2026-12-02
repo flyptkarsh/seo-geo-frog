@@ -1,0 +1,58 @@
+SEO/GEO Frog helps you inspect a page, understand the evidence behind findings, and verify your improvements in a Chrome side panel. Local audit tools work without an account.
+
+NEW IN 4.6.0: THE OPTIMIZE WORKSPACE
+
+SAVE AUDITS AND VERIFY FIXES
+Save a baseline, update your page, then Reaudit and compare. See fixed, new, unresolved, and no-longer-measured findings. A missing check is not treated as a fix. Save up to 20 audit snapshots locally and delete them when you choose.
+
+SCAN SITE PAGES
+Start a bounded scan of up to 25 public HTML pages on the current origin. Review duplicate titles and descriptions, missing titles, observed broken internal destinations, canonical conflicts, and incoming links among scanned pages. Stop a scan and retain its partial results. Coverage is partial; low incoming counts do not prove a page is orphaned.
+
+HIGHLIGHT AFFECTED ELEMENTS
+Choose Show on page on a supported finding to outline affected visible headings, images, links, controls, or landmarks. The temporary overlay leaves the original element styles untouched and clears automatically or when you choose Clear highlight. Missing markup and page-level metadata may have no visible element to outline.
+
+DEBUG CRAWLER POLICIES
+See the robots.txt rule applying to the current URL for named search and training crawlers, alongside exposed HTTP X-Robots-Tag headers. Unavailable or malformed policies remain unknown. Published policies do not prove actual bot access through a CDN, indexing, or inclusion in an AI answer.
+
+COMPARE ORIGINAL AND RENDERED HTML
+Compare a fresh public response with the current page's title, description, canonical, headings, main text, and JSON-LD. Review content added or changed after JavaScript runs. Authentication, personalization, timing, and experiments can also explain differences.
+
+REVIEW ANSWER COVERAGE
+Enter audience questions and find visible passages with matching topic words. Review the supporting text and questions without a match. Matching is a local heuristic for editorial review; it does not establish answer accuracy or completeness and does not generate answers.
+
+CHECK STRUCTURED DATA CONSISTENCY
+Compare selected schema names, headlines, prices, and dates with visible content. Resolve local entity references across JSON-LD blocks and distinguish external references that remain unverified. Context matters: these checks are not a complete schema or rich-result validator.
+
+FIND INTERNAL LINK OPPORTUNITIES
+Use scanned pages to find relevant content that does not already link to the audited page. Review shared topic terms, an excerpt, and a suggested anchor. Suggestions do not edit your website.
+
+INSPECT GOOGLE'S INDEXED VERSION
+Use an authorized short-lived Search Console access token to inspect the current URL's indexed status and available crawl/canonical details. This reports Google's indexed version, not a live indexability test. One-click Google sign-in requires publisher OAuth configuration and is not enabled in the stock package; the session-token option is available. Connection setup is documented in the open-source repository.
+
+TRACK OBSERVED AI CITATIONS
+Optionally run one to five questions through the OpenAI Responses API with web search using your own API key, or import observations you reviewed in a consumer search service. Review actual returned citation links, literal domain mentions, competitors, provider, model, time, and source. API tests and imported observations are labeled separately; imports remain unverified. Save the latest 50 observations locally and export or reload them.
+Live API tests may incur charges to your OpenAI account and require a supported model. They measure the specific API response, not consumer ChatGPT placement or a universal AI ranking. The entered questions are sent to OpenAI; full audited page content and target/competitor domains are not added to the prompt. Domain matching happens locally after the response.
+
+EXISTING AUDIT TOOLS
+• Inspect titles, descriptions, canonicals, robots meta directives, headings, image alternatives, link labels, JSON-LD, and social tags.
+• Review contextual SEO, generative engine optimization (GEO), and answer engine optimization (AEO) observations. Authorship and dates are considered where relevant. Preserve intentional publishing and snippet restrictions.
+• Search rendered meta tags, detected JavaScript libraries, and script details in Explore. Library matches include URL or DOM evidence; bundled dependencies and exact versions may be unavailable.
+• Retrieve root robots.txt and optional llms.txt, and check up to three sitemap candidates. llms.txt is optional and does not guarantee AI inclusion.
+• Review semantic landmarks, navigation labels, and detectable custom click controls. These structural checks are not a comprehensive accessibility audit.
+• Use the WCAG tab to check text contrast over solid backgrounds and review common issues with form labels, link and iframe names, zoom settings, image alternatives, headings, and page language. Complex backgrounds, keyboard access, visible focus, and other accessibility requirements need manual review; this is not a complete WCAG conformance audit.
+• Find internal pages linking to the audited URL with the existing Backlinks scan. It checks up to 25 public same-origin HTML pages and shows referring pages, anchor text, and rel attributes. This current-page referrer scan is separate from the new sitewide SEO scan. The external backlink-checker button opens Ahrefs so you can paste the URL there; Frog does not fetch third-party backlink data.
+• See approximate Google, Bing, Facebook, LinkedIn, and X previews.
+• Inspect local speed observations and capture new JavaScript errors after monitoring starts.
+• Copy editable fix prompts for Claude, Codex, Cursor, or another coding tool, and export your current audit as JSON.
+
+PRIVACY AND CONTROL
+Local audits do not require a service account and do not automatically upload an audit or call an AI API. There is no developer analytics service. Saving baselines or visibility observations is explicit. Saved data stays in chrome.storage.local; entered API keys and access tokens remain in the open panel session and are excluded from saved reports and exports. Chrome may separately cache a token issued by its identity service.
+
+Connected features run only when you start them and grant the relevant optional API host permission. Search Console sends the inspected URL and property to Google with your authorization. Live AI tests send your entered questions to OpenAI. Those providers' policies apply to their services. Social preview images contact their hosts only after you choose Load image. Exported reports and prompts can contain URLs and page excerpts: review them before sharing.
+
+Public site-file and scan requests omit credentials and referrers, stay on the audited origin, and do not follow redirects. Responses have a four-second request timeout and a 256 KiB read limit. The site scan excludes discovered query strings and follows published Frog/wildcard robots rules. It does not discover every page or evaluate JavaScript-generated links.
+
+Click the toolbar frog to grant access to a site. Reaudit after interactions. The extension inspects the top-level page; Chrome-protected pages cannot be audited. Grades are diagnostic heuristics, not ranking predictions, citation guarantees, Lighthouse scores, or field Core Web Vitals. The new Optimize tools do not change diagnostic grades.
+
+Open source and connection setup: https://github.com/flyptkarsh/seo-geo-frog
+Privacy policy: https://github.com/flyptkarsh/seo-geo-frog/blob/main/docs/PRIVACY.md

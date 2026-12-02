@@ -86,11 +86,18 @@ Errors before activation, caught errors, console.error calls, and cross-origin i
 - Description presence, duplicates, and length heuristic.
 - Canonical URLs, robots meta directives, HTTPS, language, viewport, and hreflang inventory.
 - Open Graph and Twitter card metadata, plus an inspector for all meta tags.
-- H1s, heading hierarchy and full heading outline, readable text estimate, image alt attributes, and link labels.
+- Separate native H1 and H2 checks, empty headings and skipped levels, full H1–H6 outline, readable text estimate, image alt attributes, and link labels. The H2 and hierarchy checks use the first exposed main landmark (native or ARIA) or fall back to the body. Navigation, sidebars, footers, dialogs, and hidden or inactive headings do not satisfy these checks. A page title in a hero or header outside main can still satisfy the H1 check.
+- Semantic HTML findings for main landmarks, navigation labels, duplicate IDs, and native controls. These are rendered DOM checks; use the [W3C HTML conformance checker](https://validator.w3.org/nu/) for source markup. The H2 finding is advisory and does not affect category grades: a short page with no distinct sections may not need an H2. The H1 and hierarchy checks contribute to SEO, AEO, and GEO grades.
+- The WCAG tab groups checks for form labels, button and link names, iframe titles, viewport zoom settings, page title and language, headings, and image alt attributes. Verify accessible names in the browser accessibility tree and test keyboard access, focus, and resizing manually. [W3C accessibility checklist](https://www.w3.org/WAI/test-evaluate/preliminary/)
+- Text contrast measures up to 1,000 rendered HTML text runs against the WCAG AA minimum of 4.5:1 for regular text and 3:1 for large text. Evidence shows the measured ratio and a short excerpt. Review complex paint effects, state changes, form values, placeholders, and non-text contrast separately. [W3C minimum contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
 - Every JSON-LD block: JSON parsing, context presence, nested entities and graphs, schema types, and basic Article attribution/date fields. Expand each block to inspect its contents.
 - GEO observations: author attribution, publication/update dates, external references, and semantic content structure.
 
 Filter by category or severity. Expand findings for evidence and suggested action. Export the complete snapshot as JSON. Audit again after navigating or changing the page.
+
+The SEO / AI tab also includes **Backlinks · links to this page**. Click **Scan internal links** to check public HTML pages on the audited origin. The scan starts at the homepage and audited page, and uses links and already retrieved URL-set sitemap entries. It attempts up to 25 pages within 30 seconds, reads at most 256 KiB per response, and applies wildcard robots.txt rules. Stop the scan to retain partial results. Navigation and Reaudit cancel the active scan.
+
+Each result identifies a referring page and its link labels and rel attributes. Matching removes fragments and preserves query strings and trailing slashes. Results and coverage are included in JSON export. JavaScript-generated links, discovered query-string pages, child sitemaps, and other origins require separate checks. The **Free external backlink checker** button opens Ahrefs, and **Copy page URL** copies the audited URL for use there.
 
 **Issue** means a concrete problem detected by a narrow check, such as invalid JSON. **Review** means missing, unusual, restricted, or context-dependent information. **Pass** means that individual check passed. **Info** is an observation. These counts are not a ranking score.
 
