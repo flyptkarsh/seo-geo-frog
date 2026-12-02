@@ -1,12 +1,12 @@
 {
   "name": "seo-geo-frog",
-  "version": "4.5.0",
+  "version": "4.6.0",
   "private": true,
   "description": "Local SEO, GEO, speed and JavaScript auditing in a Chrome side panel.",
   "license": "MIT",
   "scripts": {
     "test": "node --test tests/*.test.cjs",
-    "test:browser": "node tests/browser/native-panel-check.cjs && node tests/browser/reaudit-check.cjs && node tests/browser/visual-check.cjs"
+    "test:browser": "node tests/browser/native-panel-check.cjs && node tests/browser/reaudit-check.cjs && node tests/browser/visual-check.cjs && node tests/browser/workspace-check.cjs"
   },
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"

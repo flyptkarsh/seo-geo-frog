@@ -45,6 +45,7 @@ function updateGradeBadge(tabId, overall = null) {
   }
 }
 function invalidateReport(message) {
+  if (typeof FrogWorkspace !== 'undefined') FrogWorkspace.invalidate();
   clearTimeout(autoAuditTimer);
   generation++;auditRunning=false;report=null;
   updateGradeBadge(auditedTabId);
@@ -95,6 +96,7 @@ function renderChecks() {
         text.value=buildFixPrompt(report,{findings:[c]});panel.hidden=false;generate.hidden=true;text.focus();
       });
       copy.addEventListener('click',()=>copyPrompt(text,status));
+      if (typeof FrogWorkspace !== 'undefined') body.append(FrogWorkspace.highlightControl(c));
       body.append(generate,panel);
     }
     card.append(summary,body);
@@ -194,11 +196,13 @@ function render() {
     if(!rows.length) $(id).textContent='No results available. Reaudit to refresh.';
   }
   renderExplorer();
+  if (typeof FrogWorkspace !== 'undefined') FrogWorkspace.onReport(report);
   activateSection(activeSection);
 }
 async function run(monitorAction = false) {
   clearTimeout(autoAuditTimer);
   if(auditRunning) return;
+  if (typeof FrogWorkspace !== 'undefined') FrogWorkspace.invalidate();
   auditRunning=true;
   const current=++generation;
   $('rerun').disabled=true;
@@ -399,3 +403,5 @@ function renderExplorer() {
 }
 $('explore-search').addEventListener('input', renderExplorer);
 $('explore-kind').addEventListener('change', renderExplorer);
+
+if (typeof FrogWorkspace !== 'undefined') FrogWorkspace.bind({getReport:()=>report,getTab:()=>auditedTabId,getGeneration:()=>generation,activeTabQuery});
