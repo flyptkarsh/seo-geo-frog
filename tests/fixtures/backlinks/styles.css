@@ -1,0 +1,8 @@
+html { background: #fff; color: #222; font: 16px/1.5 system-ui, sans-serif; }
+body { max-width: 700px; margin: 2rem auto; padding: 0 1rem; }
+h1 { line-height: 1.2; }
+h2 { font-size: 20px; }
+a { color: #005a9c; }
+section { margin-top: 1.5rem; padding-top: .5rem; border-top: 1px solid #ccc; }
+li { margin-bottom: .4rem; }
+#passing-text, #failing-gray, #failing-pale, #review-gradient { padding: .5rem; background-color: #fff; }

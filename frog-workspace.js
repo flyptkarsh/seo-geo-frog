@@ -179,6 +179,11 @@
     }));
     $('console-connect').addEventListener('click', () => {
       if (busy) return;
+      const clientId = chrome.runtime?.getManifest?.().oauth2?.client_id;
+      if (typeof clientId !== 'string' || !/^[A-Za-z0-9._-]+\.apps\.googleusercontent\.com$/.test(clientId)) {
+        status('Google sign-in needs this extension’s OAuth client ID configured in manifest.json. Follow Connection setup, or use a short-lived access token for this session.');
+        return;
+      }
       const revision = ++connectionRevision;
       const granted = permissions(['https://searchconsole.googleapis.com/*'], true);
       action('Connecting Google…', async ({active, signal}) => {

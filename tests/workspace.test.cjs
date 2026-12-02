@@ -24,7 +24,7 @@ function visibility(question = 'Which airport lounge is best?', domain = 'exampl
     observedAt:'2026-12-02T12:00:00Z',citations:[{url:'https://rival.test/guide',title:'Rival guide'}]
   }]};
 }
-async function panel(t) {
+async function panel(t, {oauthClientId} = {}) {
   const w = new JSDOM(read('popup.html'),{url:'https://extension.test',runScripts:'outside-only',pretendToBeVisual:true}).window;
   t.after(() => w.close());
   const state = {tab:{id:1,windowId:1,url:'https://example.com/guide'},result:fixture(),data:{},requests:[],permissions:[],highlights:[],identityCalls:0,removedTokens:[],errors:[]};
@@ -39,7 +39,7 @@ async function panel(t) {
     return new Response('<title>Public guide</title><main><h1>Airport lounge guide</h1><p>Airport lounge admission costs USD 35.</p></main>',{headers:{'content-type':'text/html'}});
   };
   w.chrome = {
-    runtime:{getManifest:() => ({...JSON.parse(read('manifest.json')),oauth2:{client_id:'fixture.apps.googleusercontent.com'}})},
+    runtime:{getManifest:() => ({...JSON.parse(read('manifest.json')),...(oauthClientId ? {oauth2:{client_id:oauthClientId}} : {})})},
     action:Object.fromEntries(['setBadgeText','setBadgeBackgroundColor','setBadgeTextColor','setTitle'].map(method => [method,async () => {}])),
     storage:{local:{get:async key => ({[key]:structuredClone(state.data[key])}),set:async values => {Object.assign(state.data,structuredClone(values));}}},
     permissions:{request:async details => {state.permissions.push(details); return state.permission ? state.permission(details) : true;}},
@@ -119,8 +119,18 @@ for (const [name,button,method,host,result] of [
   assert.equal($('crawl-start').disabled,false);
 });
 
+test('stock Google sign-in explains setup before requesting permissions or identity access', async t => {
+  const {state,$} = await panel(t);
+  $('console-connect').click(); await tick();
+  assert.equal(state.permissions.length,0);
+  assert.equal(state.identityCalls,0);
+  assert.match($('workspace-status').textContent,/OAuth client ID/);
+  assert.match($('workspace-status').textContent,/short-lived access token/i);
+  assert.equal($('console-inspect').disabled,false);
+});
+
 test('a permission grant resolving after navigation cannot start old-page Google sign-in', async t => {
-  const {state,$,navigate} = await panel(t), permission = deferred();
+  const {state,$,navigate} = await panel(t,{oauthClientId:'fixture.apps.googleusercontent.com'}), permission = deferred();
   state.permission = () => permission.promise;
   $('console-connect').click(); await until(() => state.permissions.length === 1);
   assert.equal(state.identityCalls,0);
@@ -143,7 +153,7 @@ test('a late API permission grant cannot erase observations imported on the next
 });
 
 test('disconnecting during Google sign-in discards the token returned later', async t => {
-  const {state,$} = await panel(t), auth = deferred(); state.auth = () => auth.promise;
+  const {state,$} = await panel(t,{oauthClientId:'fixture.apps.googleusercontent.com'}), auth = deferred(); state.auth = () => auth.promise;
   $('console-connect').click(); await until(() => state.identityCalls === 1);
   $('console-disconnect').click(); auth.resolve({token:'late-session-token'});
   await until(() => state.removedTokens.includes('late-session-token'));

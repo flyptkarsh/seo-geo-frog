@@ -7,6 +7,10 @@ let panelWindowId=null;
 let generation=0;
 let auditRunning=false;
 let autoAuditTimer;
+let backlinkController = null;
+function stopBacklinkScan() {
+  backlinkController?.abort();
+}
 function activeTabQuery() {
   return chrome.tabs.query(panelWindowId == null ? {active:true,currentWindow:true} : {active:true,windowId:panelWindowId});
 }
@@ -15,7 +19,13 @@ function scheduleAudit() {
   autoAuditTimer=setTimeout(()=>run(),700);
 }
 const sectionGroups={seo:['Metadata','Crawl signals','Social','Content','Structured data','GEO signals','AEO signals'],speed:['Speed'],javascript:['JavaScript']};
+const relatedAccessibilityChecks = new Set(['Page title','Document language','Heading hierarchy','Image alternatives','Link labels','Native interactive elements']);
+function belongsToSection(check, section) {
+  if (section === 'wcag') return check.group === 'Accessibility' || relatedAccessibilityChecks.has(check.title);
+  return sectionGroups[section]?.includes(check.group) ?? true;
+}
 function activateSection(key, focus=false) {
+  const openingWcag = key === 'wcag' && activeSection !== key;
   activeSection=key;
   for(const tab of document.querySelectorAll('.tabbar [role="tab"]')) {
     const selected=tab.dataset.tab===key;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;
@@ -29,6 +39,7 @@ function activateSection(key, focus=false) {
   for(const option of $('category').options) option.hidden=option.value!=='all' && !(sectionGroups[key] || []).includes(option.value);
   if(report) renderChecks();
   $('concept-links').replaceChildren(...articlesForSection(key).map(articleLink));
+  if (openingWcag && document.scrollingElement) document.scrollingElement.scrollTop = 0;
 }
 // Badge uses the same overall grade displayed in the report.
 function updateGradeBadge(tabId, overall = null) {
@@ -45,6 +56,7 @@ function updateGradeBadge(tabId, overall = null) {
   }
 }
 function invalidateReport(message) {
+  stopBacklinkScan();
   if (typeof FrogWorkspace !== 'undefined') FrogWorkspace.invalidate();
   clearTimeout(autoAuditTimer);
   generation++;auditRunning=false;report=null;
@@ -73,11 +85,20 @@ function findingGradeBadge(check) {
   return badge;
 }
 function renderChecks() {
-  const checks = report.checks.filter(c => (!sectionGroups[activeSection] || sectionGroups[activeSection].includes(c.group)) && ($('category').value === 'all' || c.group === $('category').value) && ($('status').value === 'all' || ($('status').value==='actionable' && ['review','issue'].includes(c.status)) || c.status === $('status').value)).sort((a,b)=>({issue:0,review:1,pass:2,info:3}[a.status]-{issue:0,review:1,pass:2,info:3}[b.status]));
+  const sectionChecks = report.checks.filter(check => belongsToSection(check, activeSection));
+  const category = $('category').value;
+  const status = $('status').value;
+  const order = {issue:0,review:1,pass:2,info:3};
+  const checks = sectionChecks.filter(check => {
+    if (category !== 'all' && check.group !== category) return false;
+    if (status === 'actionable') return check.status === 'issue' || check.status === 'review';
+    return status === 'all' || check.status === status;
+  }).sort((a,b) => order[a.status] - order[b.status]);
   $('checks').replaceChildren();
-  $('count').textContent = `${checks.length} of ${report.checks.length} checks shown · expand a finding for evidence and guidance`;
+  $('count').textContent = `${checks.length} of ${sectionChecks.length} checks shown · expand a finding for evidence and guidance`;
   for (const c of checks) {
     const card = el('details',undefined,'check');
+    if (c.title === 'Text contrast') card.id = 'text-contrast-finding';
     const summary = el('summary');
     summary.append(findingGradeBadge(c),el('span',labels[c.status],'badge '+c.status),el('span',c.title),el('span',c.group,'category'));
     const body = el('div',undefined,'detail');
@@ -175,7 +196,12 @@ function render() {
   $('meta').replaceChildren();
   for (const m of report.meta) { const row=el('div',undefined,'meta-row');row.append(el('strong',m.name || '(unnamed)'),el('span',m.content));$('meta').append(row); }
   $('headings').replaceChildren();
-  for (const h of report.headings) {const row=el('div',`H${h.level} · ${h.text || '(empty)'}`,'outline');row.style.marginLeft=`${(h.level-1)*14}px`;$('headings').append(row);}
+  for (const h of report.headings) {
+    const note=h.exposed===false?' · Hidden or inactive':h.inContent===false?' · Outside audited content':'';
+    const row=el('div',`H${h.level} · ${h.text || '(empty)'}${note}`,'outline');
+    row.style.marginLeft=`${(h.level-1)*14}px`;
+    $('headings').append(row);
+  }
   if (!report.headings.length) $('headings').textContent='No headings found.';
   $('schema-count').textContent=`(${report.jsonld.length})`;
   $('jsonld').replaceChildren();
@@ -183,25 +209,36 @@ function render() {
   if (!report.jsonld.length) $('jsonld').textContent='No JSON-LD found.';
   $('limits').replaceChildren(...report.limitations.map(l=>el('li',l)));
   $('timestamp').textContent=`Snapshot: ${new Date(report.auditedAt).toLocaleString()} · Auto-reaudit on page navigation · Reaudit to refresh interactions.`;
-  for(const [id,titles] of [['site-files-summary',['robots.txt availability','Sitemap discovery','llms.txt availability']],['semantics-summary',['Semantic main landmark','Semantic navigation labels','Native interactive elements','Semantic HTML inventory']]]) {
-    const rows=report.checks.filter(check=>titles.includes(check.title));
+  for (const key of ['measured', 'below', 'manual']) {
+    $(`contrast-${key}`).textContent = report.contrast?.[key] ?? '—';
+  }
+  $('contrast-note').textContent = !report.contrast ? 'Rendered text measurements are unavailable for this report.' :
+    `Minimum contrast is 4.5:1 for regular text and 3:1 for large text.${report.contrast.capped ? ' The audit sampled the first 1,000 text runs.' : ''}`;
+  $('show-contrast').disabled = !report.checks.some(check => check.title === 'Text contrast');
+  const inspectors = [
+    ['site-files-summary', report.checks.filter(check => ['robots.txt availability','Sitemap discovery','llms.txt availability'].includes(check.title))],
+    ['semantics-summary', report.checks.filter(check => ['Primary heading (H1)','Section headings (H2)','Heading hierarchy','Semantic main landmark','Duplicate element IDs','Semantic navigation labels','Native interactive elements','Semantic HTML inventory'].includes(check.title))]
+  ];
+  for (const [id, rows] of inspectors) {
     $(id).replaceChildren();
     for(const check of rows) {
       const detail=el('details',undefined,'inventory-row');
       const file=check.title==='robots.txt availability'?report.siteFiles?.robots:check.title==='llms.txt availability'?report.siteFiles?.llms:null;
-      const state=file ? file.state : ({pass:'Detected',review:'Review',info:'Observation'}[check.status] || check.status);
+      const state=file ? file.state : labels[check.status];
       detail.append(el('summary',`${check.title} · ${state}`),el('pre',check.evidence),el('p',check.advice,'muted'));
       $(id).append(detail);
     }
     if(!rows.length) $(id).textContent='No results available. Reaudit to refresh.';
   }
   renderExplorer();
+  renderBacklinks();
   if (typeof FrogWorkspace !== 'undefined') FrogWorkspace.onReport(report);
   activateSection(activeSection);
 }
 async function run(monitorAction = false) {
   clearTimeout(autoAuditTimer);
   if(auditRunning) return;
+  stopBacklinkScan();
   if (typeof FrogWorkspace !== 'undefined') FrogWorkspace.invalidate();
   auditRunning=true;
   const current=++generation;
@@ -256,8 +293,66 @@ async function run(monitorAction = false) {
   } finally { if(current===generation) {auditRunning=false;$('rerun').disabled=false;} }
 }
 $('rerun').addEventListener('click',()=>run());
+$('scan-backlinks').addEventListener('click', async () => {
+  if (!report || auditRunning || backlinkController || typeof scanInternalBacklinks !== 'function') return;
+  const snapshot = report;
+  const token = generation;
+  const tabId = auditedTabId;
+  const controller = new AbortController();
+  backlinkController = controller;
+  renderBacklinks();
+  try {
+    const result = await scanInternalBacklinks(snapshot.url, {
+      siteFiles: snapshot.siteFiles, signal: controller.signal,
+      onProgress: progress => {
+        if (report === snapshot && generation === token) {
+          $('backlink-status').textContent = `Scanning · ${progress.checked} pages checked · ${progress.linkingPages} linking page${progress.linkingPages === 1 ? '' : 's'} found`;
+        }
+      }
+    });
+    const [tab] = await activeTabQuery();
+    if (report !== snapshot || token !== generation) return;
+    if (tab?.id !== tabId || (tab.url && tab.url !== snapshot.url)) {
+      invalidateReport('The page changed during the scan. Audit the page you want to inspect.');
+      return;
+    }
+    snapshot.backlinks = result;
+  } catch {
+    if (report === snapshot && token === generation) {
+      snapshot.backlinks = {state: 'unavailable', notes: ['The scan could not finish. Reaudit the page and try again.']};
+    }
+  } finally {
+    if (backlinkController === controller) backlinkController = null;
+    if (report) renderBacklinks();
+  }
+});
+$('stop-backlinks').addEventListener('click', stopBacklinkScan);
+window.addEventListener('pagehide', stopBacklinkScan);
+$('copy-backlink-target').addEventListener('click', async () => {
+  const input = $('backlink-target');
+  const value = input.value;
+  try {
+    await navigator.clipboard.writeText(value);
+    if (input.value === value) $('backlink-copy-status').textContent = 'Page URL copied.';
+  } catch {
+    input.focus();
+    input.select();
+    $('backlink-copy-status').textContent = 'Press Ctrl+C or ⌘C to copy the selected URL.';
+  }
+});
 $('category').addEventListener('change',renderChecks);
 $('status').addEventListener('change',renderChecks);
+$('show-contrast').addEventListener('click', () => {
+  if (!$('text-contrast-finding')) {
+    $('status').value = 'all';
+    renderChecks();
+  }
+  const finding = $('text-contrast-finding');
+  if (finding) {
+    finding.open = true;
+    finding.querySelector('summary').focus();
+  }
+});
 $('export').addEventListener('click',()=>{
   if (!report) return;
   const blob = new Blob([JSON.stringify(report,null,2)],{type:'application/json'});
@@ -403,5 +498,45 @@ function renderExplorer() {
 }
 $('explore-search').addEventListener('input', renderExplorer);
 $('explore-kind').addEventListener('change', renderExplorer);
+
+function renderBacklinks() {
+  const scanning = Boolean(backlinkController);
+  $('backlink-target').value = report?.url || '';
+  $('scan-backlinks').disabled = scanning || typeof scanInternalBacklinks !== 'function';
+  $('stop-backlinks').hidden = !scanning;
+  $('backlink-copy-status').textContent = '';
+  const host = $('backlink-results');
+  host.replaceChildren();
+  if (scanning) {
+    $('backlink-status').textContent = 'Scanning public pages on this site…';
+    return;
+  }
+  const result = report?.backlinks;
+  if (!result) { $('backlink-status').textContent = 'Ready to scan.'; return; }
+  const state = {complete: 'Scan finished', stopped: 'Scan stopped', limited: 'Scan limit reached', unavailable: 'Scan unavailable'}[result.state];
+  const sourceCount = result.sources?.length || 0;
+  $('backlink-status').textContent = `${state || 'Scan finished'} · ${sourceCount} linking page${sourceCount === 1 ? '' : 's'} found among ${result.checked || 0} pages checked.`;
+  if (result.linkCount) host.append(el('p', result.linkCount === 1 ? 'One link to this page was found.' : `${result.linkCount} links to this page were found.`));
+  for (const source of result.sources || []) {
+    const row = el('details', undefined, 'inventory-row');
+    const link = el('a', source.url);
+    link.href = source.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    row.append(el('summary', source.title || source.url), link);
+    const anchors = el('ul');
+    for (const anchor of source.links) anchors.append(el('li', `${anchor.text || '(no anchor text)'}${anchor.rel ? ' · rel=' + anchor.rel : ''}`));
+    row.append(anchors);
+    if (source.linkCount > source.links.length) row.append(el('p', `Showing ${source.links.length} of ${source.linkCount} link labels from this page.`, 'muted'));
+    host.append(row);
+  }
+  for (const note of result.notes || []) host.append(el('p', note, 'muted'));
+  if (result.failures?.length) {
+    const failures = el('details', undefined, 'inventory-row');
+    failures.append(el('summary', `${result.failures.length} pages could not be checked`));
+    for (const failure of result.failures) failures.append(el('p', `${failure.url} · ${failure.state}`, 'muted'));
+    host.append(failures);
+  }
+}
 
 if (typeof FrogWorkspace !== 'undefined') FrogWorkspace.bind({getReport:()=>report,getTab:()=>auditedTabId,getGeneration:()=>generation,activeTabQuery});
