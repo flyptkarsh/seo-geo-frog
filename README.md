@@ -1,10 +1,26 @@
-# SEO/GEO Frog 🐸
+# SEO/GEO Frog
 
-An open-source Chrome extension for local SEO, generative engine optimization (GEO), answer engine optimization (AEO), speed, and JavaScript diagnostics. Get A–F category grades, useful evidence, search and social previews, and prompts you can paste into Claude or another coding tool to fix findings.
+A Chrome side-panel auditor for developers, publishers, and founders improving a website. Inspect the page, find the evidence behind an SEO or accessibility issue, and turn it into a fix you can verify. Core audits run locally, with no account or runtime dependency.
 
-**Pull requests are welcome!** Help improve checks, fix bugs, refine previews, or make the interface easier to use. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started, or [open an issue](https://github.com/flyptkarsh/seo-geo-frog/issues) with an idea.
+[Product overview](https://6767publishing.com/seo-geo-frog) · [Install locally](#install-locally) · [Audit guide](docs/AUDIT-DETAILS.md) · [Releases](https://github.com/flyptkarsh/seo-geo-frog/releases) · [Contribute](CONTRIBUTING.md)
+
+[![Unit and Chromium checks](https://github.com/flyptkarsh/seo-geo-frog/actions/workflows/test.yml/badge.svg)](https://github.com/flyptkarsh/seo-geo-frog/actions/workflows/test.yml)
 
 ![SEO/GEO Frog side-panel overview using an example website](docs/overview.png)
+
+## What you can finish with it
+
+- **Investigate a page before changing it.** Review metadata, structured data, headings, accessibility checks, search and social previews, performance observations, and JavaScript errors in one panel.
+- **Check whether a fix helped.** Save a local audit baseline, make the change in your website, then compare fixed, new, unresolved, and unmeasured findings.
+- **Move from diagnosis to implementation.** Copy an editable, evidence-backed fix prompt into Claude, Codex, Cursor, or another coding tool with your repository. Review the change and run the audit again.
+
+For a quick first session, [load the extension](#install-locally), open a page you own, and click the frog toolbar icon to authorize that origin. Pick one finding, inspect its evidence, and verify the result after fixing it. The screenshot above uses a controlled example.
+
+## Why it is designed this way
+
+1. **Access should be explicit.** Core audits inspect the authorized page locally. Optional Search Console and OpenAI connections are user-started, request their own host permissions, and explain what they send. See [connection setup and data flow](docs/CONNECTIONS.md).
+2. **A useful scan needs a budget.** Site scans stay on the audited origin, omit credentials, and attempt at most 25 pages within 30 seconds. Per-response size and timeout limits keep partial results useful without pretending to establish whole-site health.
+3. **Evidence comes before the grade.** Missing measurements stay visible. A category grade summarizes disclosed local checks; it is not a search-ranking prediction, an accessibility certification, or a promise of AI citations. [The audit guide](docs/AUDIT-DETAILS.md) explains the checks and their limits.
 
 ## Features
 
@@ -73,6 +89,18 @@ Both suites run in GitHub Actions on pushes and pull requests. The automated tes
 
 The browser audit fixture bridges Chrome APIs to a controlled test page; it does not simulate every real site's behavior or fully automate toolbar permission grants. Tests use jsdom and mocked Chrome APIs. Also load the extension in Chrome to verify actual side-panel behavior, navigation, permissions, previews, and reaudit.
 
+### Package an unpacked extension release
+
+After running both test suites, use Python 3.9+ to package the reviewed runtime source:
+
+```sh
+npm run package:release -- --output-dir /tmp/seo-geo-frog-release
+```
+
+The script checks that the package and manifest versions match, creates a deterministic extension ZIP, verifies every archived file against the source, and writes SHA-256 checksums plus a file manifest. It excludes development dependencies, tests, store screenshots, and local configuration. Extract the ZIP and use **Load unpacked** as described above; a source ZIP is not an automatic Chrome Web Store installation.
+
+See the [changelog](CHANGELOG.md) for the source-release notes. [Chrome Web Store submission records](docs/store/4.6.0/RELEASE.md) describe their recorded review state separately from GitHub releases.
+
 | Files | Responsibility |
 | --- | --- |
 | `audit.js` | Rendered-page SEO, GEO, and structured-data checks |
@@ -108,7 +136,7 @@ See the [contribution guide](CONTRIBUTING.md). Please use synthetic examples ins
 
 Project code is available under the [MIT license](LICENSE). Bundled Lucide icons retain their [ISC license](icons/lucide/LICENSE); Simple Icons retain their [CC0 notice](icons/SIMPLE-ICONS-LICENSE.md). Brand names and logos remain subject to their owners’ trademark rights; the license does not grant trademark rights or imply endorsement.
 
-Created by [Patrick Karsh](https://www.linkedin.com/in/patrickarsh/) · [GitHub](https://github.com/flyptkarsh) · [Lounge Frog](https://www.loungefrog.com)
+Created by [Patrick Karsh](https://www.linkedin.com/in/patrickarsh/) · [Projects and writing](https://67lnk.com/6767link/patrick-karsh) · [GitHub](https://github.com/flyptkarsh) · [Lounge Frog](https://www.loungefrog.com)
 
 ### AEO recommendation sources
 
