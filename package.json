@@ -6,7 +6,8 @@
   "license": "MIT",
   "scripts": {
     "test": "node --test tests/*.test.cjs",
-    "test:browser": "node tests/browser/native-panel-check.cjs && node tests/browser/reaudit-check.cjs && node tests/browser/visual-check.cjs && node tests/browser/workspace-check.cjs"
+    "test:browser": "node tests/browser/native-panel-check.cjs && node tests/browser/reaudit-check.cjs && node tests/browser/visual-check.cjs && node tests/browser/workspace-check.cjs",
+    "package:release": "python3 scripts/package_release.py"
   },
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"

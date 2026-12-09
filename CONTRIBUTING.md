@@ -11,7 +11,7 @@ Pull requests are welcome from everyone. You can help with audit accuracy, bug f
 5. Load the repository through **Load unpacked** on `chrome://extensions` and verify the affected behavior in Chrome.
 6. Open a pull request describing the problem, solution, and verification. Include screenshots for visible UI changes and link any related issue.
 
-Discuss substantial features or new permissions in an issue before implementing them. Accessibility auditing is a future feature; proposals should clearly define the supported checks and their limits.
+Discuss substantial features or new permissions in an issue before implementing them. The current WCAG tab includes contrast and common accessibility checks. Improvements should state which checks they support, add appropriate regression coverage, and explain what still needs manual review, including complex backgrounds, keyboard access, and visible focus.
 
 ## Design and privacy expectations
 
