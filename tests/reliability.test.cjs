@@ -189,3 +189,50 @@ test('background clears badges on full and SPA navigation while panel is closed'
  updated(3,{status:'loading'});updated(7,{url:'https://example.com/next'});updated(9,{title:'Changed title'});
  assert.equal(calls.length,2);assert.equal(calls[0].tabId,3);assert.equal(calls[1].tabId,7);assert.ok(calls.every(c=>c.text===''));
 });
+
+test('finding search matches evidence and advice, preserves per-tab filters, and clears safely',async t=>{
+ const {w,state,$}=await panel(t);
+ state.result.checks=[
+  {group:'Metadata',status:'issue',title:'First issue',evidence:'Unique evidence needle',advice:'Repair the source.'},
+  {group:'Content',status:'review',title:'Second finding',evidence:'Different evidence',advice:'Use a descriptive label.'},
+  {group:'Accessibility',status:'review',title:'Form labels',evidence:'One unnamed field',advice:'Provide a label.'},
+  {group:'Speed',status:'pass',title:'Timing available',evidence:'120 ms',advice:'Compare fresh measurements.'}
+ ];
+ $('rerun').click();await tick();$('tab-seo').click();
+ const search=value=>{$('findings-search').value=value;$('findings-search').dispatchEvent(new w.Event('input'));};
+ search('NEEDLE');assert.equal(w.document.querySelectorAll('.check').length,1);
+ assert.match($('checks').textContent,/First issue/);
+ search('descriptive label');assert.equal(w.document.querySelectorAll('.check').length,1);
+ assert.match($('checks').textContent,/Second finding/);
+ $('category').value='Content';$('category').dispatchEvent(new w.Event('change'));
+ $('tab-speed').click();assert.equal($('findings-search').value,'');assert.equal($('status').value,'actionable');
+ $('clear-finding-filters').click();assert.equal(w.document.querySelectorAll('.check').length,1);
+ $('tab-seo').click();assert.equal($('findings-search').value,'descriptive label');assert.equal($('category').value,'Content');
+ search('<img src=x onerror=alert(1)>');assert.equal($('checks').querySelector('img'),null);
+ assert.match($('checks').textContent,/Clear filters/);
+ $('findings-search').dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+ assert.equal($('findings-search').value,'');assert.equal($('category').value,'Content');
+ $('clear-finding-filters').click();assert.equal($('category').value,'all');assert.equal($('status').value,'all');
+ assert.equal(w.document.querySelectorAll('.check').length,2);assert.equal($('clear-finding-filters').disabled,true);
+ search('needle');$('rerun').click();await tick();assert.equal($('findings-search').value,'needle');
+ state.updated(1,{status:'loading'},{status:'loading'});
+ state.tab.url='https://example.com/next';state.result=fixture('Next page',state.tab.url);
+ $('rerun').click();await tick();assert.equal($('findings-search').value,'');assert.equal($('status').value,'actionable');
+
+});
+
+test('WCAG categories expose actual related groups and contrast shortcut clears conflicting filters',async t=>{
+ const {w,state,$}=await panel(t);
+ state.result.checks=[
+  {group:'Accessibility',status:'review',title:'Text contrast',evidence:'Low contrast',advice:'Choose readable colors.'},
+  {group:'Content',status:'review',title:'Image alternatives',evidence:'Missing alt',advice:'Describe meaningful images.'},
+  {group:'Speed',status:'pass',title:'Unrelated timing',evidence:'Fast',advice:'Measure.'}
+ ];
+ $('rerun').click();await tick();$('tab-wcag').click();
+ for(const category of ['Accessibility','Content'])assert.equal([...$('category').options].find(option=>option.value===category).hidden,false);
+ assert.equal([...$('category').options].find(option=>option.value==='Speed').hidden,true);
+ $('category').value='Content';$('category').dispatchEvent(new w.Event('change'));
+ $('findings-search').value='missing alt';$('findings-search').dispatchEvent(new w.Event('input'));
+ $('show-contrast').click();assert.equal($('text-contrast-finding').open,true);
+ assert.equal($('findings-search').value,'');assert.equal($('category').value,'all');
+});
