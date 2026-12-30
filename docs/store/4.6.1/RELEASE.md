@@ -10,4 +10,6 @@ Validation: 108 automated tests passed. Native Chromium side-panel/badge checks,
 
 Packaging uses scripts/package_release.py to verify every archived byte against runtime source, with a checksummed file inventory. Development dependencies, tests, screenshots, and credentials are excluded from the upload.
 
-Chrome Web Store submission: pending upload and confirmation.
+Chrome Web Store confirmed: "Your extension was submitted for review." Version 4.6.1 is awaiting Google review, with automatic publication enabled after approval. The updated feature description was saved before submission.
+
+Uploaded archive SHA-256: `48eeb3b4d591d739c5d3387cffa9002e8707c12b32e02563ad7ee6cfd866f0aa` (47 files, built from commit `e6d303e`).
