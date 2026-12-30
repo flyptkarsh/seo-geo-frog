@@ -4,4 +4,4 @@ Adds an original purple frog-and-magnifying-glass icon at all Chrome sizes, plus
 
 Validation: all 108 automated tests passed; 54 archived files verified byte-for-byte. Uploaded archive SHA-256: `7fd036fe429ebfe244ad9aa010569e22fcf2b3b353dd984fcc78697767666bc6`.
 
-Store submission: 4.6.1 review canceled to replace it with 4.6.2. The 4.6.2 archive was uploaded and the updated description saved. Awaiting required confirmation to permanently remove the old store listing icon before uploading its replacement and submitting for review.
+Store submission: Chrome Web Store confirmed "Your extension was submitted for review" for version 4.6.2. The purple 128px listing icon was uploaded and visually verified, and the updated full feature description was saved. Automatic publication after approval is enabled. Version 4.6.0 remains published while Google reviews the update.
