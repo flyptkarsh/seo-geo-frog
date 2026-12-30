@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>SEO Frog — search and audit</title>
+  <rect width="128" height="128" rx="28" fill="#5633b7"/>
+  <path d="M86 85l25 25" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="57" cy="57" r="39" fill="#d9f7ad" stroke="#fff" stroke-width="9"/>
+  <path d="M30 66c0-13 9-22 27-22s27 9 27 22c0 12-12 19-27 19S30 78 30 66Z" fill="#46712e"/>
+  <circle cx="42" cy="47" r="11" fill="#46712e"/>
+  <circle cx="72" cy="47" r="11" fill="#46712e"/>
+  <circle cx="42" cy="46" r="5" fill="#fff"/>
+  <circle cx="72" cy="46" r="5" fill="#fff"/>
+  <path d="m45 66 8 8 17-17" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
