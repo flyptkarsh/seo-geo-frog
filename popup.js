@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 let report;
 let activeSection='overview';
+const findingFilters = new Map();
 let socialPlatform='google';
 let auditedTabId=null;
 let panelWindowId=null;
@@ -35,8 +36,12 @@ function activateSection(key, focus=false) {
   const host=$(`panel-${key}`)?.querySelector('.finding-host');
   if(host) {host.append($('findings-shell'));$('findings-shell').hidden=false;}
   else $('findings-shell').hidden=true;
-  $('category').value='all';
-  for(const option of $('category').options) option.hidden=option.value!=='all' && !(sectionGroups[key] || []).includes(option.value);
+  const categories = new Set((report?.checks || []).filter(check => belongsToSection(check, key)).map(check => check.group));
+  for(const option of $('category').options) option.hidden=option.value!=='all' && !categories.has(option.value);
+  const filters = findingFilters.get(key) || {category:'all',status:'actionable',query:''};
+  $('category').value=categories.has(filters.category)?filters.category:'all';
+  $('status').value=filters.status;
+  $('findings-search').value=filters.query;
   if(report) renderChecks();
   $('concept-links').replaceChildren(...articlesForSection(key).map(articleLink));
   if (openingWcag && document.scrollingElement) document.scrollingElement.scrollTop = 0;
@@ -60,6 +65,7 @@ function invalidateReport(message) {
   if (typeof FrogWorkspace !== 'undefined') FrogWorkspace.invalidate();
   clearTimeout(autoAuditTimer);
   generation++;auditRunning=false;report=null;
+  findingFilters.clear();
   updateGradeBadge(auditedTabId);
   $('results').hidden=true;$('message').hidden=false;
   $('message').textContent=message;
@@ -85,16 +91,21 @@ function findingGradeBadge(check) {
   return badge;
 }
 function renderChecks() {
+  if (!report) return;
+  const query = $('findings-search').value.trim().toLowerCase();
+  findingFilters.set(activeSection, {category:$('category').value,status:$('status').value,query:$('findings-search').value});
   const sectionChecks = report.checks.filter(check => belongsToSection(check, activeSection));
   const category = $('category').value;
   const status = $('status').value;
   const order = {issue:0,review:1,pass:2,info:3};
   const checks = sectionChecks.filter(check => {
     if (category !== 'all' && check.group !== category) return false;
+    if (query && ![check.title,check.group,check.evidence,check.advice].some(value => String(value || '').toLowerCase().includes(query))) return false;
     if (status === 'actionable') return check.status === 'issue' || check.status === 'review';
     return status === 'all' || check.status === status;
   }).sort((a,b) => order[a.status] - order[b.status]);
   $('checks').replaceChildren();
+  $('clear-finding-filters').disabled = !query && category === 'all' && status === 'all';
   $('count').textContent = `${checks.length} of ${sectionChecks.length} checks shown · expand a finding for evidence and guidance`;
   for (const c of checks) {
     const card = el('details',undefined,'check');
@@ -123,7 +134,7 @@ function renderChecks() {
     card.append(summary,body);
     $('checks').append(card);
   }
-  if (!checks.length) $('checks').append(el('p','No findings match these filters.'));
+  if (!checks.length) $('checks').append(el('p',sectionChecks.length?'No findings match. Clear filters to see every check in this tab.':'No checks are available for this tab yet.','findings-empty'));
 }
 function render() {
   $('page-url').textContent = report.url;
@@ -340,12 +351,22 @@ $('copy-backlink-target').addEventListener('click', async () => {
     $('backlink-copy-status').textContent = 'Press Ctrl+C or ⌘C to copy the selected URL.';
   }
 });
+function clearFindingFilters() {
+  $('category').value='all';
+  $('status').value='all';
+  $('findings-search').value='';
+  renderChecks();
+}
+$('findings-search').addEventListener('input',renderChecks);
+$('findings-search').addEventListener('keydown',event=>{
+  if(event.key==='Escape') { event.preventDefault(); $('findings-search').value=''; renderChecks(); }
+});
+$('clear-finding-filters').addEventListener('click',clearFindingFilters);
 $('category').addEventListener('change',renderChecks);
 $('status').addEventListener('change',renderChecks);
 $('show-contrast').addEventListener('click', () => {
   if (!$('text-contrast-finding')) {
-    $('status').value = 'all';
-    renderChecks();
+    clearFindingFilters();
   }
   const finding = $('text-contrast-finding');
   if (finding) {

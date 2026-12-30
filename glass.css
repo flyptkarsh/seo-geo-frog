@@ -76,7 +76,6 @@ footer{flex-wrap:wrap}.creator-links{display:flex;justify-content:center;gap:16p
 .wcag-contrast-stats dt { font-size: 11px; line-height: 1.3; }
 .wcag-contrast-stats dd { margin: 3px 0 0; font-size: 23px; font-weight: 700; font-variant-numeric: tabular-nums; }
 #show-contrast { margin-top: 10px; min-height: 32px; padding: 6px 10px; color: #244d6c; border-color: #9ab6cc; font-size: 11px; }
-#panel-wcag .toolbar label:first-child { display: none; }
 #panel-wcag :is(.muted, .advice, .finding-grade-note, .inspector li, .toolbar label, .toolbar select) { color: #40586f; }
 #panel-wcag :is(.wcag-manual a, .learn-link) { color: #245d88; }
 #panel-wcag :is(.badge.issue, .finding-grade.grade-F) { color: #8c3444; }
@@ -90,3 +89,5 @@ footer{flex-wrap:wrap}.creator-links{display:flex;justify-content:center;gap:16p
 .backlink-external a { display: block; margin-bottom: 9px; color: #245d88; font-size: 12px; }
 .backlink-external .backlink-checker { display: inline-flex; align-items: center; min-height: 32px; padding: 7px 10px; border: 1px solid #9ab6cc; border-radius: 9px; background: #f7fbff; text-decoration: none; }
 #backlink-results a, #backlink-results p { overflow-wrap: anywhere; }
+
+.finding-searchbar{display:flex;align-items:flex-end;gap:8px;margin:0 0 12px}.finding-searchbar label{flex:1;min-width:0;font-size:10px;color:#526b80}.finding-searchbar input{display:block;width:100%;min-width:0;margin-top:5px;padding:9px 10px;border:1px solid #ccd7e1;border-radius:9px;background:#ffffffb0;color:#304e64;font:inherit}.finding-searchbar input:focus-visible{outline:2px solid #357bb0;outline-offset:2px}.finding-searchbar button{flex-shrink:0;padding:9px;font-size:10px}.finding-searchbar button:disabled{opacity:.5;cursor:default}.findings-empty{font-size:11px;line-height:1.6;color:#526b80;padding:12px 0}

@@ -53,6 +53,7 @@ Existing audit tools:
 - **Explore:** search every rendered meta tag, detected JavaScript library, and script element. Expand tags for complete attributes and scripts for loading details. Library matches show URL or DOM evidence; bundled dependencies and exact versions may be unavailable. This is a top-level page snapshot, refreshed with Reaudit.
 - **JavaScript:** observe new runtime errors, unhandled rejections, resource failures, and long tasks after monitoring starts.
 - **Fix prompts:** generate editable prompts for individual findings or a collection of actionable items. Copy them into Claude, Codex, Cursor, or another coding tool with your repository.
+- **Search findings:** filter by title, category, evidence, or fix advice. Each audit tab remembers its own filters during the current page session; Escape clears the search and Clear filters shows all checks. WCAG categories include both accessibility checks and related SEO observations.
 - **Learn as you audit:** each finding links to explanatory documentation, with a compact concept guide for every tab.
 - **Native side panel:** compact glass styling, manual reaudit, and automatic refresh on authorized page navigation while the panel is open.
 
